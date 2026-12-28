@@ -1,0 +1,8 @@
+/target
+hasil-clone/
+OctopusCloner/
+*.log
+_octopus-manifest.tsv
+_octopus-cache/
+_octopus-report.txt
+/.cargo/
