@@ -1,0 +1,38 @@
+name: Build & Release Windows
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build release (CRT statis, satu .exe)
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: cargo build --release
+      - name: Paket zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "OCTOPUS CLONER" | Out-Null
+          Copy-Item target/release/octopus-cloner.exe "OCTOPUS CLONER/OCTOPUS-CLONER.exe"
+          Copy-Item README.md "OCTOPUS CLONER/"
+          Compress-Archive -Path "OCTOPUS CLONER" -DestinationPath "OCTOPUS-CLONER-${{ github.ref_name }}-windows.zip"
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OCTOPUS-CLONER-windows
+          path: OCTOPUS-CLONER-*-windows.zip
+      - name: Buat GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: OCTOPUS-CLONER-*-windows.zip
+          generate_release_notes: true
